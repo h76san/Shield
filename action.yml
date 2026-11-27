@@ -1,0 +1,75 @@
+name: "WebShield scan"
+description: "Passive website security scan with a score, grade and remediation advice."
+author: "WebShield contributors"
+branding:
+  icon: "shield"
+  color: "blue"
+
+inputs:
+  targets:
+    description: "URL(s) to scan, separated by spaces or new lines. Only scan sites you are authorised to test."
+    required: true
+  fail-on:
+    description: "Fail the step if a finding of this severity or worse exists (critical, high, medium, low, info, none)."
+    required: false
+    default: "high"
+  only:
+    description: "Comma separated list of checks to run (default: all)."
+    required: false
+    default: ""
+  report:
+    description: "Path of the report file to write. The extension picks the format (.html, .json, .md)."
+    required: false
+    default: "webshield-report.html"
+  timeout:
+    description: "Per-request timeout in seconds."
+    required: false
+    default: "10"
+  python-version:
+    description: "Python version used to run WebShield."
+    required: false
+    default: "3.12"
+
+outputs:
+  report:
+    description: "Path of the generated report."
+    value: ${{ steps.scan.outputs.report }}
+  exit-code:
+    description: "WebShield's exit code (0 = ok, 1 = threshold reached, 2 = error)."
+    value: ${{ steps.scan.outputs.exit-code }}
+
+runs:
+  using: "composite"
+  steps:
+    - uses: actions/setup-python@v5
+      with:
+        python-version: ${{ inputs.python-version }}
+
+    - name: Install WebShield
+      shell: bash
+      run: python -m pip install --quiet "${{ github.action_path }}"
+
+    - name: Run WebShield
+      id: scan
+      shell: bash
+      env:
+        WS_TARGETS: ${{ inputs.targets }}
+        WS_FAIL_ON: ${{ inputs.fail-on }}
+        WS_ONLY: ${{ inputs.only }}
+        WS_REPORT: ${{ inputs.report }}
+        WS_TIMEOUT: ${{ inputs.timeout }}
+        WEBSHIELD_CONFIG_DIR: ${{ runner.temp }}/webshield
+      run: |
+        set +e
+        read -r -a targets <<< "$(echo "$WS_TARGETS" | tr '\n' ' ')"
+        only_args=()
+        if [ -n "$WS_ONLY" ]; then only_args=(--only "$WS_ONLY"); fi
+
+        # One scan: writes the report file and appends a Markdown job summary.
+        webshield scan "${targets[@]}" "${only_args[@]}" --timeout "$WS_TIMEOUT" \
+          --fail-on "$WS_FAIL_ON" -o "$WS_REPORT" --summary-md "$GITHUB_STEP_SUMMARY"
+        code=$?
+
+        echo "report=$WS_REPORT" >> "$GITHUB_OUTPUT"
+        echo "exit-code=$code" >> "$GITHUB_OUTPUT"
+        exit $code

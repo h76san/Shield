@@ -22,5 +22,5 @@ All notable changes to this project are documented here. The format follows
 - First-run legal disclaimer.
 - Dockerfile and composite GitHub Action.
 
-[Unreleased]: https://github.com/OWNER/webshield/compare/v0.1.0...HEAD
-[0.1.0]: https://github.com/OWNER/webshield/releases/tag/v0.1.0
+[Unreleased]: https://github.com/h76san/Shield/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/h76san/Shield/releases/tag/v0.1.0

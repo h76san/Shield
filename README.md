@@ -4,7 +4,7 @@
 
 **A passive, non-intrusive website security scanner for your terminal and your CI pipeline.**
 
-[![CI](https://github.com/OWNER/webshield/actions/workflows/ci.yml/badge.svg)](https://github.com/OWNER/webshield/actions/workflows/ci.yml)
+[![CI](https://github.com/h76san/Shield/actions/workflows/ci.yml/badge.svg)](https://github.com/h76san/Shield/actions/workflows/ci.yml)
 [![Python](https://img.shields.io/badge/python-3.10%20%7C%203.11%20%7C%203.12-blue)](https://www.python.org/)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
 [![Ruff](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/ruff/main/assets/badge/v2.json)](https://github.com/astral-sh/ruff)
@@ -72,8 +72,8 @@ Requires **Python 3.10+**.
 pipx install webshield          # or: pip install webshield
 
 # from source
-git clone https://github.com/OWNER/webshield.git
-cd webshield
+git clone https://github.com/h76san/Shield.git
+cd Shield
 pip install .
 ```
 
@@ -214,7 +214,7 @@ jobs:
   scan:
     runs-on: ubuntu-latest
     steps:
-      - uses: OWNER/webshield@v0.1.0
+      - uses: h76san/Shield@v0.1.0
         with:
           targets: https://staging.example.com
           fail-on: high

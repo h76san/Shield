@@ -17,8 +17,8 @@ test improvements are all welcome.
 ## Development setup
 
 ```bash
-git clone https://github.com/OWNER/webshield.git
-cd webshield
+git clone https://github.com/h76san/Shield.git
+cd Shield
 python -m venv .venv
 source .venv/bin/activate        # Windows: .venv\Scripts\activate
 pip install -e ".[dev]"

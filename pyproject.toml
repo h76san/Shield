@@ -51,9 +51,9 @@ dev = [
 webshield = "webshield.cli:main"
 
 [project.urls]
-Homepage = "https://github.com/OWNER/webshield"
-Issues = "https://github.com/OWNER/webshield/issues"
-Changelog = "https://github.com/OWNER/webshield/blob/main/CHANGELOG.md"
+Homepage = "https://github.com/h76san/Shield"
+Issues = "https://github.com/h76san/Shield/issues"
+Changelog = "https://github.com/h76san/Shield/blob/main/CHANGELOG.md"
 
 [tool.hatch.version]
 path = "src/webshield/__init__.py"

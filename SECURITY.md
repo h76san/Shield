@@ -11,7 +11,7 @@
 Please **do not open a public issue** for security problems in WebShield itself.
 
 Report privately through GitHub's
-[private vulnerability reporting](https://github.com/OWNER/webshield/security/advisories/new)
+[private vulnerability reporting](https://github.com/h76san/Shield/security/advisories/new)
 ("Security" tab → "Report a vulnerability").
 
 Please include:

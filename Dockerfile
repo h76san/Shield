@@ -14,7 +14,7 @@ FROM python:3.12-slim
 LABEL org.opencontainers.image.title="WebShield" \
       org.opencontainers.image.description="Passive website security scanner" \
       org.opencontainers.image.licenses="MIT" \
-      org.opencontainers.image.source="https://github.com/OWNER/webshield"
+      org.opencontainers.image.source="https://github.com/h76san/Shield"
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \

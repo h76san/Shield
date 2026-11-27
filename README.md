@@ -214,7 +214,7 @@ jobs:
   scan:
     runs-on: ubuntu-latest
     steps:
-      - uses: h76san/Shield@v0.1.0
+      - uses: h76san/Shield@v0.1.1
         with:
           targets: https://staging.example.com
           fail-on: high

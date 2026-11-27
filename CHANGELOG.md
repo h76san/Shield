@@ -6,6 +6,14 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-11-28
+
+### Changed
+
+- The GitHub Action and CI now use `actions/checkout`, `actions/setup-python`
+  and `actions/upload-artifact` v7 (Node.js 24), removing the Node.js 20
+  deprecation warnings for anyone using `h76san/Shield` in their workflows.
+
 ## [0.1.0] - 2026-11-28
 
 ### Added
@@ -22,5 +30,6 @@ All notable changes to this project are documented here. The format follows
 - First-run legal disclaimer.
 - Dockerfile and composite GitHub Action.
 
-[Unreleased]: https://github.com/h76san/Shield/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/h76san/Shield/compare/v0.1.1...HEAD
+[0.1.1]: https://github.com/h76san/Shield/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/h76san/Shield/releases/tag/v0.1.0

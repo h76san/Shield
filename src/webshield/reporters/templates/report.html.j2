@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="generator" content="WebShield {{ version }}">
+<title>WebShield report{% if reports|length == 1 %} – {{ reports[0].target }}{% endif %}</title>
+<style>
+  :root {
+    --bg: #0d1117; --panel: #161b22; --panel-2: #1c232d; --border: #2a323d;
+    --text: #e6edf3; --muted: #8b98a7; --accent: #58a6ff;
+    --critical: #ff4d6a; --high: #ff8a3d; --medium: #f2cc4b; --low: #5cb8ff; --info: #8b98a7;
+    --a: #2fbf71; --b: #9bd34a; --c: #f2cc4b; --d: #ff8a3d; --f: #ff4d6a; --na: #6e7681;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text);
+         font: 15px/1.55 ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 1080px; margin: 0 auto; padding: 32px 20px 64px; }
+  header.top { display: flex; align-items: center; gap: 12px; margin-bottom: 28px; }
+  header.top svg { flex: none; }
+  header.top h1 { font-size: 20px; margin: 0; letter-spacing: .2px; }
+  header.top .meta { margin-left: auto; color: var(--muted); font-size: 13px; text-align: right; }
+  section.target { background: var(--panel); border: 1px solid var(--border); border-radius: 14px;
+                   padding: 24px; margin-bottom: 28px; }
+  .summary { display: grid; grid-template-columns: auto 1fr; gap: 24px; align-items: center; }
+  .badge { width: 112px; height: 112px; border-radius: 22px; display: grid; place-items: center;
+           font-size: 50px; font-weight: 800; color: #0d1117; }
+  .badge.a { background: var(--a); } .badge.b { background: var(--b); } .badge.c { background: var(--c); }
+  .badge.d { background: var(--d); } .badge.f { background: var(--f); } .badge.na { background: var(--na); font-size: 30px; }
+  .summary h2 { margin: 0 0 4px; font-size: 20px; word-break: break-all; }
+  .summary .sub { color: var(--muted); font-size: 13px; }
+  .score { font-size: 15px; margin: 8px 0 12px; }
+  .score b { font-size: 22px; }
+  .bar { height: 8px; background: var(--panel-2); border-radius: 999px; overflow: hidden; max-width: 420px; }
+  .bar span { display: block; height: 100%; border-radius: 999px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+  .chip { border: 1px solid var(--border); border-radius: 999px; padding: 2px 10px; font-size: 13px;
+          background: var(--panel-2); }
+  .chip i { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; }
+  .error { margin-top: 18px; padding: 12px 14px; border-radius: 10px; background: rgba(255,77,106,.12);
+           border: 1px solid rgba(255,77,106,.4); }
+  h3.group { margin: 28px 0 10px; font-size: 14px; text-transform: uppercase; letter-spacing: 1px; }
+  details.finding { background: var(--panel-2); border: 1px solid var(--border); border-left: 4px solid;
+                    border-radius: 10px; margin: 8px 0; }
+  details.finding summary { cursor: pointer; padding: 12px 14px; list-style: none; display: flex; gap: 10px;
+                            align-items: baseline; }
+  details.finding summary::-webkit-details-marker { display: none; }
+  details.finding summary::before { content: "▸"; color: var(--muted); transition: transform .15s; }
+  details.finding[open] summary::before { transform: rotate(90deg); }
+  .fid { font: 12px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; color: var(--muted); margin-left: auto;
+         white-space: nowrap; }
+  .body { padding: 0 16px 14px 34px; }
+  .body p { margin: 6px 0; }
+  .label { color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: .8px; margin-top: 10px; }
+  pre { background: #0b0f14; border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px;
+        overflow-x: auto; white-space: pre-wrap; word-break: break-all; font-size: 12.5px; margin: 4px 0; }
+  a { color: var(--accent); }
+  .sev-critical { border-left-color: var(--critical) !important; } .t-critical { color: var(--critical); }
+  .sev-high { border-left-color: var(--high) !important; } .t-high { color: var(--high); }
+  .sev-medium { border-left-color: var(--medium) !important; } .t-medium { color: var(--medium); }
+  .sev-low { border-left-color: var(--low) !important; } .t-low { color: var(--low); }
+  .sev-info { border-left-color: var(--info) !important; } .t-info { color: var(--info); }
+  .bg-critical { background: var(--critical); } .bg-high { background: var(--high); }
+  .bg-medium { background: var(--medium); } .bg-low { background: var(--low); } .bg-info { background: var(--info); }
+  .empty { color: var(--muted); margin-top: 20px; }
+  table.checks { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 13px; }
+  table.checks td { padding: 6px 8px; border-top: 1px solid var(--border); }
+  footer { color: var(--muted); font-size: 12.5px; text-align: center; margin-top: 40px; }
+  @media (max-width: 640px) { .summary { grid-template-columns: 1fr; } .fid { display: none; } }
+  @media print { body { background: #fff; color: #000; } section.target, details.finding { break-inside: avoid; } }
+</style>
+</head>
+<body>
+<main>
+  <header class="top">
+    <svg width="34" height="34" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <path d="M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5l-8-3Z" fill="#58a6ff" opacity=".2"/>
+      <path d="M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5l-8-3Z" stroke="#58a6ff" stroke-width="1.6"/>
+      <path d="m8.5 12 2.4 2.4 4.6-4.8" stroke="#58a6ff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+    <h1>WebShield security report</h1>
+    <div class="meta">Generated {{ generated_at }}<br>WebShield {{ version }} · passive checks</div>
+  </header>
+
+{% for rep in reports %}
+  {% set counts = rep.counts() %}
+  {% set groups = rep.grouped() %}
+  <section class="target">
+    <div class="summary">
+      <div class="badge {{ grade_class(rep.grade) }}" title="Grade">{{ rep.grade }}</div>
+      <div>
+        <h2>{{ rep.target }}</h2>
+        <div class="sub">
+          {% if rep.final_url and rep.final_url != rep.target %}Final URL: {{ rep.final_url }} · {% endif %}
+          Scanned {{ rep.started_at }} · {{ '%.1f'|format(rep.duration) }}s · {{ rep.requests_made }} HTTP requests
+        </div>
+        {% if rep.score is not none %}
+        <div class="score"><b>{{ rep.score }}</b>/100</div>
+        <div class="bar"><span style="width: {{ rep.score }}%; background: var(--{{ grade_class(rep.grade) }});"></span></div>
+        {% endif %}
+        <div class="chips">
+          {% for sev in severities %}
+          <span class="chip"><i class="bg-{{ sev.value }}"></i>{{ counts[sev.value] }} {{ sev.value }}</span>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+    {% if rep.error %}<div class="error"><b>Scan error:</b> {{ rep.error }}</div>{% endif %}
+
+    {% if not rep.findings %}
+    <p class="empty">No findings. Nice work!</p>
+    {% endif %}
+    {% for sev in severities %}
+      {% if groups[sev] %}
+      <h3 class="group t-{{ sev.value }}">{{ sev.value }} · {{ groups[sev]|length }}</h3>
+      {% for f in groups[sev] %}
+      <details class="finding sev-{{ sev.value }}"{% if sev.rank >= 3 %} open{% endif %}>
+        <summary><span>{{ f.title }}</span><span class="fid">{{ f.check }} · {{ f.id }}</span></summary>
+        <div class="body">
+          <p>{{ f.description }}</p>
+          {% if f.evidence %}<div class="label">Evidence</div><pre>{{ f.evidence }}</pre>{% endif %}
+          {% if f.remediation %}<div class="label">Remediation</div><p>{{ f.remediation }}</p>{% endif %}
+          {% if f.reference %}<div class="label">Reference</div><p><a href="{{ f.reference }}" rel="noopener noreferrer" target="_blank">{{ f.reference }}</a></p>{% endif %}
+        </div>
+      </details>
+      {% endfor %}
+      {% endif %}
+    {% endfor %}
+
+    <h3 class="group">Checks</h3>
+    <table class="checks">
+      {% for r in rep.results %}
+      <tr>
+        <td>{{ r.title }}</td>
+        <td>{% if r.error %}<span class="t-critical">error: {{ r.error }}</span>{% else %}{{ r.findings|length }} finding(s){% endif %}</td>
+        <td style="text-align:right;color:var(--muted)">{{ '%.2f'|format(r.duration) }}s</td>
+      </tr>
+      {% endfor %}
+    </table>
+  </section>
+{% endfor %}
+
+  <footer>
+    Only scan sites you own or are authorised to test. WebShield performs passive checks
+    and cannot prove the absence of vulnerabilities.
+  </footer>
+</main>
+</body>
+</html>

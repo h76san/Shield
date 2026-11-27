@@ -219,7 +219,7 @@ jobs:
           targets: https://staging.example.com
           fail-on: high
           report: webshield-report.html
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: webshield-report
